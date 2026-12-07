@@ -1,0 +1,78 @@
+name: Publish release and container
+
+on:
+  push:
+    branches: [main]
+    paths: [VERSION]
+  workflow_dispatch:
+
+concurrency:
+  group: publish-release
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set version and image name
+        run: |
+          version=$(tr -d '\r\n' < VERSION)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if gh release view "v$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release v$version already exists. Update VERSION for the next release."
+            exit 1
+          fi
+          printf 'VERSION=%s\nIMAGE=ghcr.io/%s\n' "$version" "${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+
+      - name: Build container
+        run: |
+          docker build \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --label "org.opencontainers.image.version=$VERSION" \
+            --label "org.opencontainers.image.licenses=MIT" \
+            --tag "$IMAGE:$VERSION" .
+
+      - name: Test the container
+        run: |
+          docker run --rm --mount "type=bind,source=$PWD/tests,target=/tests,readonly" \
+            --entrypoint python "$IMAGE:$VERSION" -m unittest discover -s /tests
+          docker run --rm --init --shm-size=512m --entrypoint python "$IMAGE:$VERSION" -c \
+            'from playwright.sync_api import sync_playwright
+          with sync_playwright() as playwright:
+              browser = playwright.chromium.launch()
+              browser.close()'
+          container=$(docker run --detach --init -p 127.0.0.1:8000:8000 "$IMAGE:$VERSION")
+          trap 'docker rm -f "$container" >/dev/null' EXIT
+          if ! curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 \
+            http://127.0.0.1:8000/health; then
+            docker logs "$container"
+            exit 1
+          fi
+
+      - name: Publish container to GHCR
+        run: |
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE:$VERSION"
+          docker tag "$IMAGE:$VERSION" "$IMAGE:latest"
+          docker push "$IMAGE:latest"
+
+      - name: Publish GitHub release
+        run: |
+          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "v$VERSION" --notes-file - <<EOF
+          - 支持 X/Twitter 推文监控、中文翻译、审核队列和哔哩哔哩动态发布。
+          - 支持 YouTube 翻唱监控和独立投稿队列，连续读取失败时可向配置的 QQ 收件人发送私聊提醒。
+          - Linux x86-64 容器镜像：\`$IMAGE:$VERSION\`。启动及持久化配置见 README 的 Docker 一节。
+          EOF

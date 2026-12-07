@@ -61,6 +61,22 @@ Windows PowerShell 可使用：
 Copy-Item .env.example .env
 ```
 
+### Docker
+
+已发布的容器镜像适用于 Linux x86-64，内置 Chromium、FFmpeg 和 Node.js。将本仓库的 `.env.production.example` 复制成 `.env`，设置自己的 `ADMIN_PASSWORD`，再启动服务。
+
+```bash
+docker run -d --name idol-tweet-bili-sync --restart unless-stopped \
+  --init --shm-size=512m --env-file .env \
+  -p 127.0.0.1:8000:8000 \
+  -v idol-sync-data:/app/data \
+  -v idol-sync-storage:/app/storage \
+  -v idol-sync-screenshots:/app/screenshots \
+  ghcr.io/shirayuki1145141919801-max/idol-tweet-bili-sync:0.1.0
+```
+
+管理后台在 `http://127.0.0.1:8000`。三个命名卷分别保存 SQLite 数据库、登录态和下载文件、截图。需要在有图形界面的电脑上生成的登录态，可通过 `docker cp` 复制到容器的 `/app/storage`，并确保容器内的 `node` 用户可读。YouTube Cookies 的路径可以设为 `/app/storage/youtube-cookies.txt`，详见 [YOUTUBE_SETUP.md](YOUTUBE_SETUP.md)。
+
 ## 环境变量说明
 
 关键配置在 `.env`：

@@ -1,0 +1,1 @@
+# idol-tweet-bili-sync

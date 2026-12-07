@@ -57,7 +57,7 @@ jobs:
               browser.close()'
           container=$(docker run --detach --init -p 127.0.0.1:8000:8000 "$IMAGE:$VERSION")
           trap 'docker rm -f "$container" >/dev/null' EXIT
-          if ! curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 \
+          if ! curl --fail --silent --show-error --retry 15 --retry-all-errors --retry-delay 1 --max-time 3 \
             http://127.0.0.1:8000/health; then
             docker logs "$container"
             exit 1

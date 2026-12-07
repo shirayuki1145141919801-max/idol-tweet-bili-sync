@@ -7,7 +7,7 @@
 ## 作者与贡献
 
 - [shirayuki1145141919801-max](https://github.com/shirayuki1145141919801-max) 发起并维护项目。
-- **ChatGPT** 参与开发、测试和文档整理。
+- [ChatGPT（Codex）](https://github.com/codex) 参与开发、测试和文档整理。
 
 ## 功能列表
 

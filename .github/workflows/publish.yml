@@ -3,7 +3,7 @@ name: Publish release and container
 on:
   push:
     branches: [main]
-    paths: [VERSION]
+    paths: [VERSION, .github/workflows/publish.yml]
   workflow_dispatch:
 
 concurrency:
@@ -18,24 +18,25 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
-    env:
-      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
 
       - name: Set version and image name
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           version=$(tr -d '\r\n' < VERSION)
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           if gh release view "v$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "Release v$version already exists. Update VERSION for the next release."
-            exit 1
+            exit 0
           fi
           printf 'VERSION=%s\nIMAGE=ghcr.io/%s\n' "$version" "${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
 
       - name: Build container
+        if: env.IMAGE != ''
         run: |
           docker build \
             --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
@@ -45,6 +46,7 @@ jobs:
             --tag "$IMAGE:$VERSION" .
 
       - name: Test the container
+        if: env.IMAGE != ''
         run: |
           docker run --rm --mount "type=bind,source=$PWD/tests,target=/tests,readonly" \
             --entrypoint python "$IMAGE:$VERSION" -m unittest discover -s /tests
@@ -62,6 +64,9 @@ jobs:
           fi
 
       - name: Publish container to GHCR
+        if: env.IMAGE != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           docker push "$IMAGE:$VERSION"
@@ -69,6 +74,9 @@ jobs:
           docker push "$IMAGE:latest"
 
       - name: Publish GitHub release
+        if: env.IMAGE != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "v$VERSION" --notes-file - <<EOF

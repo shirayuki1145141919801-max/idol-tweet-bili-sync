@@ -13,7 +13,7 @@ WORKDIR /app
 
 COPY requirements.txt ./
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends ca-certificates ffmpeg fonts-noto-cjk python3-venv \
+    && apt-get install -y --no-install-recommends ca-certificates ffmpeg fonts-noto-cjk libatomic1 python3-venv \
     && python3 -m venv /opt/venv \
     && pip install --no-cache-dir -r requirements.txt \
     && python -m playwright install --with-deps chromium \

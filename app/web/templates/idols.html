@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Accounts</p>
+    <h1 class="page-title">偶像账号</h1>
+    <p class="subtitle">管理需要同步的 X/Twitter 账号，外出时也能快速启停。</p>
+  </div>
+  <div class="toolbar">
+    <form method="post" action="/sync-once"><button class="button-primary" type="submit">手动同步全部</button></form>
+  </div>
+</section>
+
+<section class="panel">
+  <form method="post" action="/idols">
+    <div class="form-grid">
+      <label>偶像名 <input name="name" placeholder="有世華望" required></label>
+      <label>X username <input name="x_username" placeholder="kanon_alise" required></label>
+      <label>状态
+        <span class="switch-line"><input type="checkbox" name="enabled" checked> 启用同步</span>
+      </label>
+      <button class="button-primary" type="submit">添加账号</button>
+    </div>
+  </form>
+</section>
+
+<section class="record-list">
+  {% for idol in idols %}
+  <article class="record-card">
+    <header class="record-head">
+      <div>
+        <p class="eyebrow">ID {{ idol.id }}</p>
+        <h2 class="record-title">{{ idol.name }}</h2>
+        <p class="record-subtitle">@{{ idol.x_username }}</p>
+      </div>
+      <span class="status-badge {% if idol.enabled %}enabled{% else %}disabled{% endif %}">
+        {{ "enabled" if idol.enabled else "disabled" }}
+      </span>
+    </header>
+    <div class="meta-grid compact">
+      <div class="meta-item"><span class="meta-title">X 用户名</span>@{{ idol.x_username }}</div>
+      <div class="meta-item"><span class="meta-title">创建时间</span>{{ idol.created_at }}</div>
+    </div>
+    <div class="actions">
+      <form method="post" action="/idols/{{ idol.id }}/toggle"><button type="submit">启用/禁用</button></form>
+      <form method="post" action="/idols/{{ idol.id }}/delete"><button class="button-danger" type="submit">删除</button></form>
+    </div>
+  </article>
+  {% else %}
+  <div class="record-card empty-state">暂无偶像账号。</div>
+  {% endfor %}
+</section>
+{% endblock %}

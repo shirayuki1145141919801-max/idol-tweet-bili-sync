@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Tweets</p>
+    <h1 class="page-title">推文</h1>
+    <p class="subtitle">查看抓取原文、译文、外部链接和过滤标记。</p>
+  </div>
+</section>
+
+<section class="record-list">
+  {% for tweet in tweets %}
+  <article class="record-card">
+    <header class="record-head">
+      <div>
+        <p class="eyebrow">{{ idols.get(tweet.idol_id).name if idols.get(tweet.idol_id) else tweet.idol_id }}</p>
+        <h2 class="record-title">{{ tweet.tweet_id }}</h2>
+        <p class="record-subtitle"><a href="{{ tweet.tweet_url }}" target="_blank" rel="noreferrer">打开原推文</a></p>
+      </div>
+      <span class="status-badge {{ tweet.status }}">{{ tweet.status }}</span>
+    </header>
+
+    <div class="meta-grid">
+      <div class="meta-item"><span class="meta-title">回复</span>{{ tweet.is_reply }}</div>
+      <div class="meta-item"><span class="meta-title">转推</span>{{ tweet.is_retweet }}</div>
+      <div class="meta-item"><span class="meta-title">引用</span>{{ tweet.is_quote }}</div>
+      <div class="meta-item"><span class="meta-title">翻译不确定</span>{{ tweet.translation_uncertain }}</div>
+    </div>
+
+    <div class="text-columns">
+      <div class="text-box">
+        <h3>原文</h3>
+        <pre>{{ tweet.original_text }}</pre>
+      </div>
+      <div class="text-box">
+        <h3>译文</h3>
+        <pre>{{ tweet.translated_text or "尚未翻译" }}</pre>
+      </div>
+    </div>
+
+    {% set links = tweet_external_links(tweet) %}
+    {% if links %}
+    <div class="text-box" style="margin-top:12px">
+      <h3>外部链接</h3>
+      <div class="link-list">
+        {% for link in links %}
+          <a class="link-pill" href="{{ link.url }}" target="_blank" rel="noreferrer">{{ link.label }}</a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </article>
+  {% else %}
+  <div class="record-card empty-state">暂无推文。</div>
+  {% endfor %}
+</section>
+{% endblock %}

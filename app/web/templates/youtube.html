@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-head"><div>
+  <h1 class="page-title">YouTube 翻唱</h1>
+  <p class="subtitle">只搬启用后明确标注为翻唱的单曲，加入「{{ collection }}」合集。直播、歌枠和历史视频会跳过。</p>
+  <a href="https://www.youtube.com/channel/{{ channel_id }}" target="_blank" rel="noopener">查看监控频道</a>
+</div></section>
+<section class="panel">
+  <form method="post" action="/youtube/settings">
+    <div class="check-list">
+      <label class="check-row"><input type="checkbox" name="enabled" {% if youtube_settings.get('youtube_enabled') == 'true' %}checked{% endif %}>启用 YouTube 监控</label>
+      <label class="check-row"><input type="checkbox" name="auto" {% if youtube_settings.get('youtube_auto_publish_enabled') == 'true' %}checked{% endif %}>自动投稿到 B 站（开启后会提交到期的视频任务）</label>
+    </div>
+    <p>首次启用时间（UTC）：{{ monitor.started_at if monitor else '尚未启用' }}。视频开关与 X 动态发布独立；上传结果不明确时暂停视频投稿，核对稿件后再恢复。</p>
+    <button type="submit" class="button-primary">保存视频设置</button>
+  </form>
+</section>
+{% for video in videos %}
+<section class="panel" style="margin-top:16px; overflow-wrap:anywhere">
+  <h2>{{ video.title or video.source_title }}</h2>
+  <p>状态：{{ video.status }} · <a href="{{ video.source_url }}" target="_blank" rel="noopener">YouTube 原视频</a>
+  {% if video.bili_url %} · <a href="{{ video.bili_url }}" target="_blank" rel="noopener">B 站稿件</a>{% endif %}</p>
+  {% if video.fail_reason %}<p>{{ video.fail_reason }}</p>{% endif %}
+  {% if video.status in ['needs_review', 'failed', 'queued'] %}
+  <form method="post" action="/youtube/{{ video.video_id }}/review">
+    <label>歌曲名（标签：COVER、歌曲名、{{ '有世華望' }}）<input name="song_name" value="{{ video.song_name }}" required maxlength="20"></label>
+    <label>简介（完整链接，最多 2000 字）<textarea name="description" rows="8" required maxlength="2000" style="width:100%">{{ video.description }}</textarea></label>
+    <button type="submit">保存并重新入队</button>
+  </form>
+  {% elif video.status == 'uploading' %}
+  <p>正在处理视频。若服务曾中断，请重启服务，任务会转为待核对，之后再检查 B 站稿件管理。</p>
+  {% elif video.status == 'unknown' %}
+  <p>请先在 B 站稿件管理核对结果。</p>
+  <form method="post" action="/youtube/{{ video.video_id }}/resolve">
+    <label>若已提交，填写 B 站 BV 链接<input name="bili_url" placeholder="https://www.bilibili.com/video/BV..."></label>
+    <label><input type="checkbox" name="not_submitted" value="confirmed">我已在稿件管理确认没有提交成功</label>
+    <button type="submit">记录核对结果</button>
+  </form>
+  {% elif video.description %}<details><summary>完整简介与标签</summary><pre style="white-space:pre-wrap">{{ video.tags_json }}
+{{ video.description }}</pre></details>{% endif %}
+</section>
+{% else %}<section class="panel"><p>暂无视频记录。启用监控后，每 10 分钟扫描一次。</p></section>{% endfor %}
+{% endblock %}

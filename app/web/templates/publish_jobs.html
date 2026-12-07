@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Queue / Review</p>
+    <h1 class="page-title">发布队列</h1>
+    <p class="subtitle">处理等待调度、需要确认、发布失败和已发布的动态任务。</p>
+  </div>
+  <div class="toolbar">
+    <form method="post" action="/publish-once"><button class="button-primary" type="submit">发布一条 due job</button></form>
+  </div>
+</section>
+
+<section class="record-list">
+  {% for job in jobs %}
+  <article class="record-card">
+    <header class="record-head">
+      <div>
+        <p class="eyebrow">Job #{{ job.id }}</p>
+        <h2 class="record-title">推文 {{ job.tweet_id }}</h2>
+        <p class="record-subtitle">retry {{ job.retry_count }}</p>
+      </div>
+      <span class="status-badge {{ job.status }}">{{ job.status }}</span>
+    </header>
+
+    <div class="meta-grid">
+      <div class="meta-item">
+        <span class="meta-title">风险分</span>
+        <strong>{{ job.risk_score }}</strong>
+      </div>
+      <div class="meta-item">
+        <span class="meta-title">风险原因</span>
+        <div class="code-text">{{ job.risk_reasons or "无" }}</div>
+      </div>
+      <div class="meta-item">
+        <span class="meta-title">计划时间</span>
+        <div>{{ format_cst(job.scheduled_at) or "未计划" }}</div>
+        {% if job.scheduled_at %}<div class="muted code-text">UTC {{ job.scheduled_at }}</div>{% endif %}
+      </div>
+      <div class="meta-item">
+        <span class="meta-title">调度说明</span>
+        {% set note = job_auto_publish_note(job, settings) %}
+        <div>{{ note or "无需自动调度" }}</div>
+      </div>
+    </div>
+
+    <label class="field">发布文案
+      <textarea class="content-preview" rows="7" readonly>{{ job.content }}</textarea>
+    </label>
+
+    {% if job.fail_reason or job.screenshot_path %}
+    <div class="text-box" style="margin-top:12px">
+      <h3>失败原因 / 截图</h3>
+      {% if job.fail_reason %}<p class="danger">{{ job.fail_reason }}</p>{% endif %}
+      {% if job.screenshot_path %}<p class="muted code-text">{{ job.screenshot_path }}</p>{% endif %}
+    </div>
+    {% endif %}
+
+    <div class="actions">
+      <form method="post" action="/publish-jobs/{{ job.id }}/approve"><button class="primary-button" type="submit">放行</button></form>
+      <form method="post" action="/publish-jobs/{{ job.id }}/block"><button class="button-danger" type="submit">阻止</button></form>
+      <form method="post" action="/publish-jobs/{{ job.id }}/retry"><button type="submit">重试</button></form>
+    </div>
+  </article>
+  {% else %}
+  <div class="record-card empty-state">暂无发布任务。</div>
+  {% endfor %}
+</section>
+{% endblock %}

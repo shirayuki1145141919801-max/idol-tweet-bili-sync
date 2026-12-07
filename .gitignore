@@ -1,0 +1,36 @@
+.env
+.env.*
+!.env.example
+!.env.production.example
+data/*.db
+data/*.db-*
+storage/*
+screenshots/*
+__pycache__/
+*.pyc
+.venv/
+*.log
+
+# Local deployment snapshots and one-off verification files.
+/server-copy/
+/cloud-data/
+/backups/
+/deploy/*.tar.gz
+/deploy/YOUTUBE_DEPLOYMENT_STATUS.md
+/idol-tweet-bili-sync.tar.gz
+/scripts/cloud_youtube_*.py
+/scripts/check_trial_collection.py
+/scripts/inspect_video_visibility.py
+/scripts/youtube_trial.py
+/tests/manual_youtube_form.py
+/1
+
+# Credentials created outside the default storage directory.
+*.pem
+*.key
+*.sqlite
+*.sqlite3
+
+!data/.gitkeep
+!storage/.gitkeep
+!screenshots/.gitkeep

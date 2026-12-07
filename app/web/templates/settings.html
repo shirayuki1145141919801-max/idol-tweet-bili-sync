@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Settings</p>
+    <h1 class="page-title">设置</h1>
+    <p class="subtitle">调整自动发布、图片卡片、风险阈值和内容类型策略。</p>
+  </div>
+</section>
+
+<section class="panel">
+  <form method="post" action="/settings">
+    <div class="form-grid">
+      <label>发布延迟分钟
+        <input type="number" name="publish_delay_minutes" value="{{ settings.get('publish_delay_minutes', '20') }}">
+      </label>
+      <label>每日自动发布上限
+        <input type="number" name="max_auto_posts_per_day" value="{{ settings.get('max_auto_posts_per_day', '5') }}">
+      </label>
+      <label>自动发布风险阈值
+        <input type="number" name="auto_publish_risk_threshold" value="{{ settings.get('auto_publish_risk_threshold', '30') }}">
+      </label>
+      <label>最大重试次数
+        <input type="number" name="max_retry_count" value="{{ settings.get('max_retry_count', '2') }}">
+      </label>
+    </div>
+
+    <div class="check-list">
+      <label class="check-row">
+        <input type="checkbox" name="auto_publish_enabled" {% if settings.get("auto_publish_enabled") == "true" %}checked{% endif %}>
+        <span>自动发布<small>只处理 queued 且到时间的任务。</small></span>
+      </label>
+      <label class="check-row">
+        <input type="checkbox" name="image_card_publish_enabled" {% if settings.get("image_card_publish_enabled") == "true" %}checked{% endif %}>
+        <span>以图片卡片发布翻译<small>动态正文更短，翻译内容放进图片。</small></span>
+      </label>
+      <label class="check-row">
+        <input type="checkbox" name="original_media_publish_enabled" {% if settings.get("original_media_publish_enabled") == "true" %}checked{% endif %}>
+        <span>附带原推图片<small>原图会单独上传，方便查看和保存。</small></span>
+      </label>
+      <label class="check-row">
+        <input type="checkbox" name="media_auto_publish_enabled" {% if settings.get("media_auto_publish_enabled") == "true" %}checked{% endif %}>
+        <span>允许媒体推文自动发布<small>带图内容仍会计入风险分。</small></span>
+      </label>
+      <label class="check-row">
+        <input type="checkbox" name="quote_auto_publish_enabled" {% if settings.get("quote_auto_publish_enabled") == "true" %}checked{% endif %}>
+        <span>允许引用推自动发布<small>第一版建议谨慎打开。</small></span>
+      </label>
+      <label class="check-row">
+        <input type="checkbox" name="reply_auto_publish_enabled" {% if settings.get("reply_auto_publish_enabled") == "true" %}checked{% endif %}>
+        <span>允许回复推自动发布<small>可能缺上下文，需要人工确认。</small></span>
+      </label>
+      <label class="check-row">
+        <input type="checkbox" name="retweet_auto_publish_enabled" {% if settings.get("retweet_auto_publish_enabled") == "true" %}checked{% endif %}>
+        <span>允许转推自动发布<small>默认不建议打开。</small></span>
+      </label>
+    </div>
+
+    <div class="actions">
+      <button class="button-primary" type="submit">保存设置</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

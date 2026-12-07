@@ -1,0 +1,21 @@
+[Unit]
+Description=idol-tweet-bili-sync
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=idolbot
+Group=idolbot
+WorkingDirectory=/opt/idol-tweet-bili-sync
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/idol-tweet-bili-sync/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=30
+
+# Keep generated files private to the service user.
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

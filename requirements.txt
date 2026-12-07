@@ -1,0 +1,17 @@
+fastapi
+uvicorn
+sqlmodel
+sqlalchemy
+pydantic
+pydantic-settings
+python-dotenv
+apscheduler
+playwright
+jinja2
+httpx
+twikit
+openai
+python-multipart
+yt-dlp[default]>=2026.10.21,<2026.10.26; python_version < "3.11"
+yt-dlp[default]>=2026.10.26; python_version >= "3.11"
+Pillow>=10

@@ -3,7 +3,7 @@ name: Publish release and container
 on:
   push:
     branches: [main]
-    paths: [VERSION, .github/workflows/publish.yml]
+    paths: [VERSION, Dockerfile, requirements.txt, .github/workflows/publish.yml]
   workflow_dispatch:
 
 concurrency:

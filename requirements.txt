@@ -1,6 +1,6 @@
 fastapi
 uvicorn
-sqlmodel
+sqlmodel==0.0.39  # Preserve compatibility with existing SQLite timestamps.
 sqlalchemy
 pydantic
 pydantic-settings
